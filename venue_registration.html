@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Reserve a Court | Pickleball Venue</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="venue-page">
+    <nav class="navbar navbar-expand-lg bg-body-tertiary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">Pickleball Venue</a>
+
+            <button class="navbar-toggler" type="button"
+                    data-bs-toggle="offcanvas" data-bs-target="#navbarNavMenu"
+                    aria-controls="navbarNavMenu" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="offcanvas offcanvas-end" tabindex="-1" id="navbarNavMenu"
+                aria-labelledby="navbarNavMenuLabel">
+                <div class="offcanvas-header">
+                    <h5 class="offcanvas-title" id="navbarNavMenuLabel">Menu</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+                </div>
+
+                <div class="offcanvas-body">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link active btn btn-primary text-bg-primary" aria-current="page" href="php/home.php">Home</a>
+                        </li>
+                        <li>
+                            <a class="nav-link active" href="booking_history.html">My Bookings</a>
+                        </li>
+
+                        <li>
+                            <a class="nav-link active" href="booking_history.html"> History</a>
+                        </li>
+
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button"
+                            data-bs-toggle="dropdown" aria-expanded="false">Account</a>
+                            
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="account_details.html">Profile</a></li>
+                                
+                                <li><a class="dropdown-item" href="Welcome_Page.html">Log out</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container venue-content py-5">
+        <header class="venue-hero mb-4">
+            <p class="venue-eyebrow mb-2"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>FIND YOUR NEXT GAME</p>
+            <h1 class="display-6 fw-bold mb-2">Reserve a court</h1>
+            <p class="text-secondary mb-0">Choose a court below and get your next pickleball game on the calendar.</p>
+        </header>
+
+        <section class="owner-prompt card border-0 shadow-sm mb-5" aria-labelledby="owner-question">
+            <div class="card-body d-flex flex-column flex-md-row align-items-md-center gap-3 p-4">
+                <div class="owner-icon" aria-hidden="true"><i class="bi bi-house-check"></i></div>
+                <div class="flex-grow-1">
+                    <h2 id="owner-question" class="h5 fw-bold mb-1">Are you a court owner?</h2>
+                    <p class="text-secondary mb-0">Let us know so we can point you in the right direction.</p>
+                </div>
+                <fieldset class="owner-options d-flex gap-2 mb-0">
+                    <legend class="visually-hidden">Are you a court owner?</legend>
+                    <a class="btn btn-outline-primary" href="court_owner_registration.html">Yes, I am</a>
+                    <input class="btn-check" type="radio" name="court_owner" id="owner-no" value="no">
+                    <label class="btn btn-outline-primary" for="owner-no">No, I'm not</label>
+                </fieldset>
+                <p class="owner-response small text-secondary mb-0 w-100" id="owner-response" aria-live="polite"></p>
+            </div>
+        </section>
+
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <h2 class="h4 fw-bold mb-0">Available courts</h2>
+            <span class="text-secondary small">Select a court to continue</span>
+        </div>
+
+        <form action="php/reserve_venue.php" method="post">
+            <div class="row g-4">
+                <div class="col-12">
+                    <article class="card venue-card border-0 shadow-sm">
+                        <div class="row g-0">
+                            <div class="col-md-4">
+                                <img src="images/paksiw.jpg" class="venue-card-image" alt="Pickleball court">
+                            </div>
+                            <div class="col-md-8">
+                                <div class="card-body d-flex flex-column h-100 p-4">
+                                    <div class="d-flex justify-content-between align-items-start gap-3">
+                                        <div>
+                                            <span class="venue-tag mb-2"><i class="bi bi-dribbble me-1" aria-hidden="true"></i>Pickleball</span>
+                                            <h3 class="h5 fw-bold mt-2 mb-2">Court 1</h3>
+                                        </div>
+                                        <span class="badge rounded-pill text-bg-light border">Available</span>
+                                    </div>
+                                    <p class="text-secondary">A dedicated space for your next match. Reserve your court and enjoy a game with friends.</p>
+                                    <div class="mt-auto pt-2">
+                                        <button type="submit" class="btn btn-primary px-4" name="court" value="Court 1">
+                                            Reserve court <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+                <div class="col-12">
+                    <article class="card venue-card border-0 shadow-sm">
+                        <div class="row g-0">
+                            <div class="col-md-4">
+                                <img src="images/sapin.jpg" class="venue-card-image" alt="Pickleball court">
+                            </div>
+                            <div class="col-md-8">
+                                <div class="card-body d-flex flex-column h-100 p-4">
+                                    <div class="d-flex justify-content-between align-items-start gap-3">
+                                        <div>
+                                            <span class="venue-tag mb-2"><i class="bi bi-dribbble me-1" aria-hidden="true"></i>Pickleball</span>
+                                            <h3 class="h5 fw-bold mt-2 mb-2">Court 2</h3>
+                                        </div>
+                                        <span class="badge rounded-pill text-bg-light border">Available</span>
+                                    </div>
+                                    <p class="text-secondary">Find your rhythm on court. Pick a time with your group and get ready to play.</p>
+                                    <div class="mt-auto pt-2">
+                                        <button type="submit" class="btn btn-primary px-4" name="court" value="Court 2">
+                                            Reserve court <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+                <div class="col-12">
+                    <article class="card venue-card border-0 shadow-sm">
+                        <div class="row g-0">
+                            <div class="col-md-4">
+                                <img src="images/paddle.jpg" class="venue-card-image" alt="Pickleball court">
+                            </div>
+                            <div class="col-md-8">
+                                <div class="card-body d-flex flex-column h-100 p-4">
+                                    <div class="d-flex justify-content-between align-items-start gap-3">
+                                        <div>
+                                            <span class="venue-tag mb-2"><i class="bi bi-dribbble me-1" aria-hidden="true"></i>Pickleball</span>
+                                            <h3 class="h5 fw-bold mt-2 mb-2">Court 3</h3>
+                                        </div>
+                                        <span class="badge rounded-pill text-bg-light border">Available</span>
+                                    </div>
+                                    <p class="text-secondary">Your next game is waiting. Reserve this court for a casual rally or a competitive match.</p>
+                                    <div class="mt-auto pt-2">
+                                        <button type="submit" class="btn btn-primary px-4" name="court" value="Court 3">
+                                            Reserve court <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </form>
+
+        <div class="text-center mt-5">
+            <a class="btn btn-outline-secondary" href="php/home.php"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back to home</a>
+        </div>
+    </main>
+
+    <script>
+        const ownerResponse = document.getElementById('owner-response');
+        document.querySelectorAll('input[name="court_owner"]').forEach((option) => {
+            option.addEventListener('change', () => {
+                ownerResponse.textContent = option.value === 'yes'
+                    ? 'Thanks for letting us know. Court-owner registration is not available on this page yet.'
+                    : 'Great! Browse the courts above to find a place to play.';
+            });
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
