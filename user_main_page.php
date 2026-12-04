@@ -17,7 +17,7 @@ $isOwner = $user['role'] === 'venue_owner';
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Courts &amp; Booking | PickleballVenue</title>
+  <title>Courts &amp; Booking | Pick & Ball</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link href="css/style.css" rel="stylesheet">
@@ -27,7 +27,7 @@ $isOwner = $user['role'] === 'venue_owner';
   <div class="container">
     <a class="navbar-brand" href="<?= $isOwner ? 'court_owner_main_page.php' : 'user_main_page.php' ?>">
       <span class="brand-mark"><i class="bi bi-trophy-fill"></i></span>
-      Pick &<span class="brand-light"> Ball</span>
+      Pick & <span class="brand-light"> Ball</span>
     </a>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#playerNavigation" aria-controls="playerNavigation" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
