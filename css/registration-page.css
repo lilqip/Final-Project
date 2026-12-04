@@ -7,7 +7,8 @@
     background:
         radial-gradient(circle at 8% 12%, rgba(133, 171, 106, .14), transparent 22rem),
         radial-gradient(circle at 95% 90%, rgba(133, 171, 106, .12), transparent 24rem),
-        #f2f6ef;
+        linear-gradient(rgba(242, 246, 239, .88), rgba(242, 246, 239, .88)),
+        url("../images/CourtBg.jpg") center / cover fixed no-repeat;
 }
 
 .registration-page .registration-home-link {
