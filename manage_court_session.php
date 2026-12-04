@@ -36,6 +36,9 @@ sqlsrv_close($conn);
       <div class="navbar-nav ms-lg-4 me-auto">
         <a class="nav-link" href="court_owner_main_page.php">Overview</a>
         <a class="nav-link active" aria-current="page" href="manage_court_session.php">Manage Sessions &amp; Courts</a>
+        <a class="nav-link" href="user_main_page.php">Book Courts</a>
+        <a class="nav-link" href="open_play.php">Open Play</a>
+        <a class="nav-link" href="booking_history.php">My Bookings</a>
       </div>
       <div class="d-flex align-items-center gap-2 py-3 py-lg-0">
         <a href="php/profile.php" class="btn management-profile"><i class="bi bi-person-circle me-1"></i>Profile</a>

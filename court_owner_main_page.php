@@ -36,6 +36,9 @@ sqlsrv_close($conn);
       <div class="navbar-nav ms-lg-4 me-auto">
         <a class="nav-link active" aria-current="page" href="court_owner_main_page.php">Overview</a>
         <a class="nav-link" href="manage_court_session.php">Manage Sessions &amp; Courts</a>
+        <a class="nav-link" href="user_main_page.php">Book Courts</a>
+        <a class="nav-link" href="open_play.php">Open Play</a>
+        <a class="nav-link" href="booking_history.php">My Bookings</a>
       </div>
       <div class="d-flex align-items-center gap-2 py-3 py-lg-0">
         <span class="owner-greeting d-none d-xl-inline">Hi, <?= htmlspecialchars((string) ($user['full_name'] ?: $user['username']), ENT_QUOTES, 'UTF-8') ?></span>
@@ -98,6 +101,7 @@ sqlsrv_close($conn);
   </div>
 </main>
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

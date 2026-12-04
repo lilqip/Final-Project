@@ -8,7 +8,7 @@ if (!$conn) {
     jsonResponse(['ok' => false, 'error' => 'Database unavailable.'], 503);
 }
 
-requireAuthApi($conn);
+$user = requireAuthApi($conn);
 
 $q = trim((string) ($_GET['q'] ?? ''));
 $location = trim((string) ($_GET['location'] ?? ''));
@@ -16,11 +16,12 @@ $courtName = trim((string) ($_GET['court_name'] ?? ''));
 
 $sql = "SELECT c.court_id, c.venue_id, c.name AS court_name, c.hourly_rate,
                ISNULL(c.surface_type, N'Hardcourt') AS surface_type,
-               v.name AS venue_name, v.location AS venue_location
+               v.name AS venue_name, v.location AS venue_location,
+               CASE WHEN v.acc_id = ? THEN 1 ELSE 0 END AS is_own_venue
         FROM dbo.court c
         INNER JOIN dbo.Venues v ON v.venue_id = c.venue_id
         WHERE ISNULL(c.is_active, 1) = 1";
-$params = [];
+$params = [(int) $user['acc_id']];
 
 if ($q !== '') {
     $sql .= " AND (c.name LIKE ? OR v.name LIKE ? OR v.location LIKE ?)";

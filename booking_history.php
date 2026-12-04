@@ -8,8 +8,9 @@ if (!$conn) {
     http_response_code(503);
     exit('Database unavailable.');
 }
-$user = requireRolePage(['player'], $conn);
+$user = requireRolePage(['player', 'venue_owner'], $conn);
 sqlsrv_close($conn);
+$isOwner = $user['role'] === 'venue_owner';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -24,7 +25,7 @@ sqlsrv_close($conn);
 <body class="booking-history-page">
 <nav class="navbar navbar-expand-lg dashboard-navbar">
   <div class="container">
-    <a class="navbar-brand" href="user_main_page.php">
+    <a class="navbar-brand" href="<?= $isOwner ? 'court_owner_main_page.php' : 'user_main_page.php' ?>">
       <span class="dashboard-brand-mark"><i class="bi bi-trophy-fill"></i></span>
       Pick &<span class="dashboard-brand-light">Ball</span>
     </a>
@@ -33,9 +34,12 @@ sqlsrv_close($conn);
     </button>
     <div class="collapse navbar-collapse" id="playerNavigation">
       <div class="navbar-nav ms-lg-4 me-auto">
+        <?php if ($isOwner): ?>
+        <a class="nav-link" href="court_owner_main_page.php">Owner Dashboard</a>
+        <?php endif; ?>
         <a class="nav-link" href="user_main_page.php">Book Courts</a>
         <a class="nav-link" href="open_play.php">Open Play</a>
-        <a class="nav-link active" aria-current="page" href="booking_history.php">My Dashboard</a>
+        <a class="nav-link active" aria-current="page" href="booking_history.php"><?= $isOwner ? 'My Bookings' : 'My Dashboard' ?></a>
       </div>
       <div class="d-flex align-items-center gap-2 py-3 py-lg-0">
         <a href="php/profile.php" class="btn dashboard-profile"><i class="bi bi-person-circle me-1"></i>Profile</a>
@@ -177,10 +181,10 @@ async function loadDashboard() {
               <td>&#8369;${Number(b.total_price).toFixed(2)}</td>
               <td><span class="badge bg-success">${esc(b.status)}</span></td>
               <td class="text-end">
-                <button class="btn btn-outline-secondary btn-sm me-1" onclick='showReceipt(${JSON.stringify({
+                <button class="btn btn-outline-secondary btn-sm me-1" onclick='showReceipt(${esc(JSON.stringify({
                   type: "Court Rental", venue: b.venue_name, court: b.court_name, date: b.date,
                   time: `${b.start_time} - ${b.end_time}`, status: b.status, total: b.total_price, receipt_code: b.receipt_code
-                })})'>Receipt</button>
+                }))})'>Receipt</button>
                 <button class="btn btn-outline-danger btn-sm" onclick="cancelBooking(${b.booking_id})">Cancel</button>
               </td>
             </tr>
@@ -208,10 +212,10 @@ async function loadDashboard() {
               <td>${s.my_slots}</td>
               <td>&#8369;${(Number(s.price) * Number(s.my_slots)).toFixed(2)}</td>
               <td class="text-end">
-                <button class="btn btn-outline-secondary btn-sm me-1" onclick='showReceipt(${JSON.stringify({
+                <button class="btn btn-outline-secondary btn-sm me-1" onclick='showReceipt(${esc(JSON.stringify({
                   type: `Open Play (${s.my_slots} slot(s))`, venue: s.venue_name, court: s.court_name, date: s.date,
                   time: `${s.start_time} - ${s.end_time}`, status: "Joined", total: Number(s.price) * Number(s.my_slots), receipt_code: s.my_receipt_code
-                })})'>Receipt</button>
+                }))})'>Receipt</button>
                 <button class="btn btn-outline-danger btn-sm" onclick="leaveOpenPlay(${s.open_play_id})">Leave</button>
               </td>
             </tr>
@@ -239,7 +243,7 @@ async function loadDashboard() {
               <td>&#8369;${Number(p.total).toFixed(2)}</td>
               <td><span class="badge bg-secondary">${esc(p.status)}</span></td>
               <td class="text-end">
-                <button class="btn btn-outline-primary btn-sm" onclick='showReceipt(${JSON.stringify(p)})'>View Receipt</button>
+                <button class="btn btn-outline-primary btn-sm" onclick='showReceipt(${esc(JSON.stringify(p))})'>View Receipt</button>
               </td>
             </tr>
           `).join('')}

@@ -8,8 +8,9 @@ if (!$conn) {
     http_response_code(503);
     exit('Database unavailable.');
 }
-$user = requireRolePage(['player'], $conn);
+$user = requireRolePage(['player', 'venue_owner'], $conn);
 sqlsrv_close($conn);
+$isOwner = $user['role'] === 'venue_owner';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -24,7 +25,7 @@ sqlsrv_close($conn);
 <body class="catalog-page">
 <nav class="navbar navbar-expand-lg catalog-navbar">
   <div class="container">
-    <a class="navbar-brand" href="user_main_page.php">
+    <a class="navbar-brand" href="<?= $isOwner ? 'court_owner_main_page.php' : 'user_main_page.php' ?>">
       <span class="brand-mark"><i class="bi bi-trophy-fill"></i></span>
       Pick &<span class="brand-light"> Ball</span>
     </a>
@@ -33,9 +34,12 @@ sqlsrv_close($conn);
     </button>
     <div class="collapse navbar-collapse" id="playerNavigation">
       <div class="navbar-nav ms-lg-4 me-auto">
+        <?php if ($isOwner): ?>
+        <a class="nav-link" href="court_owner_main_page.php">Owner Dashboard</a>
+        <?php endif; ?>
         <a class="nav-link active" aria-current="page" href="user_main_page.php">Book Courts</a>
         <a class="nav-link" href="open_play.php">Open Play</a>
-        <a class="nav-link" href="booking_history.php">My Dashboard</a>
+        <a class="nav-link" href="booking_history.php"><?= $isOwner ? 'My Bookings' : 'My Dashboard' ?></a>
       </div>
       <div class="d-flex align-items-center gap-2 py-3 py-lg-0">
         <span class="catalog-greeting d-none d-xl-inline">Hi, <?= htmlspecialchars((string) ($user['full_name'] ?: $user['username']), ENT_QUOTES, 'UTF-8') ?></span>
@@ -207,9 +211,13 @@ async function loadCourts() {
             <div><span class="catalog-rate-label">Hourly rate</span><p class="catalog-rate mb-0">&#8369;${Number(c.hourly_rate).toFixed(2)}<small> / hr</small></p></div>
             <span class="catalog-rate-icon"><i class="bi bi-clock"></i></span>
           </div>
-          <button class="btn catalog-book-button mt-auto" onclick='openBookingModal(${JSON.stringify(c)})'>
+          ${Number(c.is_own_venue) ? `
+          <button class="btn catalog-book-button mt-auto" disabled title="Manage this court from your owner dashboard">
+            Your venue <i class="bi bi-lock ms-auto"></i>
+          </button>` : `
+          <button class="btn catalog-book-button mt-auto" onclick='openBookingModal(${esc(JSON.stringify(c))})'>
             Check availability <i class="bi bi-arrow-up-right ms-auto"></i>
-          </button>
+          </button>`}
         </div>
       </article>
     </div>

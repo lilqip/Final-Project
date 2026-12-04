@@ -27,6 +27,8 @@ if ($method === 'GET') {
              INNER JOIN dbo.court c ON c.court_id = b.court_id
              INNER JOIN dbo.Venues v ON v.venue_id = c.venue_id
              WHERE b.user_id = ?
+               -- Walk-in rentals are stored under the venue owner's own user_id; they are not personal bookings.
+               AND (v.acc_id IS NULL OR v.acc_id <> b.user_id)
              ORDER BY b.[date] DESC, b.start_time DESC",
             [$accId]
         );
@@ -50,7 +52,13 @@ if ($method === 'POST') {
         }
         $affected = dbExecute(
             $conn,
-            "UPDATE dbo.bookings SET status = N'Cancelled' WHERE booking_id = ? AND user_id = ? AND status <> N'Completed'",
+            "UPDATE dbo.bookings SET status = N'Cancelled'
+             WHERE booking_id = ? AND user_id = ? AND status <> N'Completed'
+               AND NOT EXISTS (
+                   SELECT 1 FROM dbo.court c
+                   INNER JOIN dbo.Venues v ON v.venue_id = c.venue_id
+                   WHERE c.court_id = dbo.bookings.court_id AND v.acc_id = dbo.bookings.user_id
+               )",
             [$bookingId, $accId]
         );
         sqlsrv_close($conn);
@@ -88,11 +96,23 @@ if ($method === 'POST') {
     }
 
     try {
-        $court = dbFetchOne($conn, "SELECT court_id, hourly_rate FROM dbo.court WHERE court_id = ? AND ISNULL(is_active, 1) = 1", [$courtId]);
+        $court = dbFetchOne(
+            $conn,
+            "SELECT c.court_id, c.hourly_rate, v.acc_id AS venue_owner_id
+             FROM dbo.court c
+             LEFT JOIN dbo.Venues v ON v.venue_id = c.venue_id
+             WHERE c.court_id = ? AND ISNULL(c.is_active, 1) = 1",
+            [$courtId]
+        );
         if (!$court) {
             sqlsrv_rollback($conn);
             sqlsrv_close($conn);
             jsonResponse(['ok' => false, 'error' => 'Court not found or inactive.'], 404);
+        }
+        if ((int) ($court['venue_owner_id'] ?? 0) === $accId) {
+            sqlsrv_rollback($conn);
+            sqlsrv_close($conn);
+            jsonResponse(['ok' => false, 'error' => 'You cannot book a court at your own venue.'], 403);
         }
 
         // Lock matching court/date rows during conflict check to prevent race conditions

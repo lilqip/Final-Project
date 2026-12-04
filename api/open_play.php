@@ -34,12 +34,14 @@ if ($method === 'GET') {
                     c.name AS court_name,
                     v.venue_id,
                     v.name AS venue_name,
-                    v.location AS venue_location
+                    v.location AS venue_location,
+                    CASE WHEN v.acc_id = ? THEN 1 ELSE 0 END AS is_own_venue
              FROM dbo.open_play op
              INNER JOIN dbo.court c ON c.court_id = op.court_id
              INNER JOIN dbo.Venues v ON v.venue_id = c.venue_id
              WHERE {$where} AND ISNULL(op.status, N'Scheduled') <> N'Cancelled'
-             ORDER BY op.[date] ASC, op.start_time ASC"
+             ORDER BY op.[date] ASC, op.start_time ASC",
+            [$accId]
         );
 
         $reservations = dbFetchAll(
@@ -139,6 +141,22 @@ if ($method === 'POST') {
                 jsonResponse(['ok' => false, 'error' => 'You have no reservation in this session.'], 404);
             }
             jsonResponse(['ok' => true, 'message' => 'You have left the Open Play session and your slots were freed.']);
+        }
+
+        // Checked after "leave" so an existing reservation can always be given up.
+        $ownVenue = dbFetchOne(
+            $conn,
+            "SELECT v.venue_id
+             FROM dbo.open_play op
+             INNER JOIN dbo.court c ON c.court_id = op.court_id
+             INNER JOIN dbo.Venues v ON v.venue_id = c.venue_id
+             WHERE op.open_play_id = ? AND v.acc_id = ?",
+            [$openPlayId, $accId]
+        );
+        if ($ownVenue) {
+            sqlsrv_rollback($conn);
+            sqlsrv_close($conn);
+            jsonResponse(['ok' => false, 'error' => 'You cannot join a session at your own venue.'], 403);
         }
 
         $requestedSlots = (int) ($body['slots'] ?? 1);

@@ -1,16 +1,31 @@
 <?php
 session_start();
-require_once dirname(__DIR__) . '/db.php';
+require_once dirname(__DIR__) . '/access_control.php';
 
-$role = strtolower(trim((string) ($_SESSION['role'] ?? '')));
+$conn = getDbConnection();
+
+// Prefer the role stored in the database; fall back to the session if it cannot be read.
+$role = normalizeRole((string) ($_SESSION['role'] ?? ''));
+if ($conn !== null && isset($_SESSION['acc_id'])) {
+    try {
+        $role = currentUser($conn)['role'] ?? '';
+    } catch (Throwable $e) {
+        error_log('Profile role lookup failed: ' . $e->getMessage());
+    }
+}
+
 $homePage = '../login.html';
 if ($role === 'player') {
-    $homePage = '../user_main_page.html';
+    $homePage = '../user_main_page.php';
 } elseif ($role === 'venue_owner') {
     $homePage = '../court_owner_main_page.php';
 }
 
-$conn = getDbConnection();
+$venueFlash = $_SESSION['venue_owner_flash'] ?? null;
+unset($_SESSION['venue_owner_flash']);
+if ($role === 'player' && empty($_SESSION['venue_owner_csrf'])) {
+    $_SESSION['venue_owner_csrf'] = bin2hex(random_bytes(32));
+}
 
 $account = null;
 $error = null;
@@ -130,13 +145,25 @@ if (is_array($account) && isset($account['dob'])) {
             </button>
             <div class="collapse navbar-collapse" id="accountNavigation">
                 <div class="navbar-nav ms-auto align-items-lg-center gap-lg-2 py-3 py-lg-0">
-                    <a class="nav-link account-home-link" href="<?php echo htmlspecialchars($homePage, ENT_QUOTES, 'UTF-8'); ?>">
-                        <i class="bi bi-house-door me-1"></i>Home
-                    </a>
-                    <a class="nav-link account-home-link" href="../booking_history.html">
+                    <?php if ($role === 'venue_owner'): ?>
+                        <a class="nav-link account-home-link" href="../court_owner_main_page.php">
+                            <i class="bi bi-speedometer2 me-1"></i>Owner Dashboard
+                        </a>
+                        <a class="nav-link account-home-link" href="../user_main_page.php">
+                            <i class="bi bi-search me-1"></i>Book Courts
+                        </a>
+                        <a class="nav-link account-home-link" href="../open_play.php">
+                            <i class="bi bi-people me-1"></i>Open Play
+                        </a>
+                    <?php else: ?>
+                        <a class="nav-link account-home-link" href="<?php echo htmlspecialchars($homePage, ENT_QUOTES, 'UTF-8'); ?>">
+                            <i class="bi bi-house-door me-1"></i>Home
+                        </a>
+                    <?php endif; ?>
+                    <a class="nav-link account-home-link" href="../booking_history.php">
                         <i class="bi bi-calendar-check me-1"></i>My Bookings
                     </a>
-                    <a class="btn account-logout-link" href="../Welcome_Page.html">
+                    <a class="btn account-logout-link" href="../logout.php">
                         <i class="bi bi-box-arrow-right me-1"></i>Log out
                     </a>
                 </div>
@@ -156,6 +183,13 @@ if (is_array($account) && isset($account['dob'])) {
                     <div class="alert alert-success shadow-sm" role="status">
                         <i class="bi bi-check-circle me-2" aria-hidden="true"></i>
                         <?php echo htmlspecialchars($success, ENT_QUOTES, 'UTF-8'); ?>
+                    </div>
+                <?php endif; ?>
+
+                <?php if (is_array($venueFlash)): ?>
+                    <div class="alert alert-danger shadow-sm" role="alert">
+                        <i class="bi bi-exclamation-circle me-2" aria-hidden="true"></i>
+                        <?php echo htmlspecialchars((string) $venueFlash['error'], ENT_QUOTES, 'UTF-8'); ?>
                     </div>
                 <?php endif; ?>
 
@@ -242,13 +276,83 @@ if (is_array($account) && isset($account['dob'])) {
                                     </div>
                                 </div>
                             </div>
+
+                            <?php if ($role === 'player'): ?>
+                                <hr class="my-4">
+                                <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+                                    <div>
+                                        <h3 class="h6 fw-bold mb-1">Have a court to share?</h3>
+                                        <p class="text-secondary mb-0">Register your venue to manage it. You can still book and play.</p>
+                                    </div>
+                                    <button type="button" class="btn btn-primary flex-shrink-0" data-bs-toggle="modal" data-bs-target="#venueOwnerModal">
+                                        <i class="bi bi-buildings me-1" aria-hidden="true"></i>Become a Venue Owner
+                                    </button>
+                                </div>
+                            <?php endif; ?>
                         </div>
                     </section>
             <?php endif; ?>
             </div>
         </main>
 
+        <?php if ($role === 'player' && $error === null): ?>
+            <div class="modal fade" id="venueOwnerModal" tabindex="-1" aria-labelledby="venueOwnerTitle" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <form class="modal-content" id="venueOwnerForm" method="post" action="court_owner_registration.php" enctype="multipart/form-data">
+                        <div class="modal-header">
+                            <h2 class="modal-title h5" id="venueOwnerTitle">Become a Venue Owner</h2>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body d-flex flex-column gap-3">
+                            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars((string) $_SESSION['venue_owner_csrf'], ENT_QUOTES, 'UTF-8'); ?>">
+                            <div>
+                                <label for="court_name" class="form-label fw-semibold">Venue name</label>
+                                <input class="form-control" type="text" id="court_name" name="court_name" maxlength="150" required
+                                       value="<?php echo htmlspecialchars((string) ($venueFlash['court_name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>">
+                            </div>
+                            <div>
+                                <label for="location" class="form-label fw-semibold">Location</label>
+                                <input class="form-control" type="text" id="location" name="location" maxlength="255" required
+                                       value="<?php echo htmlspecialchars((string) ($venueFlash['location'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>">
+                            </div>
+                            <div>
+                                <label for="documents" class="form-label fw-semibold">Court image</label>
+                                <input class="form-control" type="file" id="documents" name="documents" accept="image/jpeg,image/png,image/webp" required>
+                                <div class="form-text">JPG, PNG, or WebP. Maximum file size: 5 MB.</div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-primary" id="venueOwnerSubmit">Register venue</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        <?php endif; ?>
+
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        <script>
+            const venueOwnerForm = document.getElementById('venueOwnerForm');
+            if (venueOwnerForm) {
+                const submitButton = document.getElementById('venueOwnerSubmit');
+                venueOwnerForm.addEventListener('submit', event => {
+                    if (submitButton.disabled) {
+                        event.preventDefault();
+                        return;
+                    }
+                    submitButton.disabled = true;
+                    submitButton.textContent = 'Registering...';
+                });
+                // Re-enable the button if the browser restores this page from history.
+                window.addEventListener('pageshow', () => {
+                    submitButton.disabled = false;
+                    submitButton.textContent = 'Register venue';
+                });
+                <?php if (is_array($venueFlash)): ?>
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('venueOwnerModal')).show();
+                <?php endif; ?>
+            }
+        </script>
 
     </body>
 

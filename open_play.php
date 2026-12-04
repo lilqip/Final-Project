@@ -8,8 +8,9 @@ if (!$conn) {
     http_response_code(503);
     exit('Database unavailable.');
 }
-$user = requireRolePage(['player'], $conn);
+$user = requireRolePage(['player', 'venue_owner'], $conn);
 sqlsrv_close($conn);
+$isOwner = $user['role'] === 'venue_owner';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -24,7 +25,7 @@ sqlsrv_close($conn);
 <body class="open-play-page">
 <nav class="navbar navbar-expand-lg open-play-navbar">
   <div class="container">
-    <a class="navbar-brand" href="user_main_page.php">
+    <a class="navbar-brand" href="<?= $isOwner ? 'court_owner_main_page.php' : 'user_main_page.php' ?>">
       <span class="open-play-brand-mark"><i class="bi bi-trophy-fill"></i></span>
       Pick &<span class="open-play-brand-light">Ball</span>
     </a>
@@ -33,9 +34,12 @@ sqlsrv_close($conn);
     </button>
     <div class="collapse navbar-collapse" id="playerNavigation">
       <div class="navbar-nav ms-lg-4 me-auto">
+        <?php if ($isOwner): ?>
+        <a class="nav-link" href="court_owner_main_page.php">Owner Dashboard</a>
+        <?php endif; ?>
         <a class="nav-link" href="user_main_page.php">Book Courts</a>
         <a class="nav-link active" aria-current="page" href="open_play.php">Open Play</a>
-        <a class="nav-link" href="booking_history.php">My Dashboard</a>
+        <a class="nav-link" href="booking_history.php"><?= $isOwner ? 'My Bookings' : 'My Dashboard' ?></a>
       </div>
       <div class="d-flex align-items-center gap-2 py-3 py-lg-0">
         <a href="php/profile.php" class="btn open-play-profile"><i class="bi bi-person-circle me-1"></i>Profile</a>
@@ -137,6 +141,7 @@ function render() {
           const mySlots = Math.max(0, Number(s.my_slots) || 0);
           const roster = Array.isArray(s.roster) ? s.roster : [];
           const full = remaining <= 0;
+          const own = Number(s.is_own_venue) === 1;
           const rosterHtml = roster.length
             ? roster.map(p => `<span class="open-play-player-chip"><i class="bi bi-person-fill me-1"></i>${esc(p.full_name)} <b>${esc(p.slots_reserved)}</b></span>`).join('')
             : '<span class="open-play-no-players">Be the first to join this game.</span>';
@@ -171,9 +176,9 @@ function render() {
                     ${mySlots > 0 ? `<div class="open-play-reserved"><i class="bi bi-check-circle-fill me-1"></i>You reserved ${mySlots} ${mySlots === 1 ? 'spot' : 'spots'}${s.my_receipt_code ? ` · ${esc(s.my_receipt_code)}` : ''}</div>` : ''}
                     <div class="open-play-actions">
                       <label class="visually-hidden" for="slots-${s.open_play_id}">Number of spots to reserve</label>
-                      <input type="number" min="1" max="${Math.max(1, remaining)}" value="1" class="form-control open-play-slot-input" id="slots-${s.open_play_id}" ${full ? 'disabled' : ''}>
-                      <button class="btn open-play-reserve-button" ${full ? 'disabled' : ''} onclick="joinSession(${s.open_play_id})">
-                        ${full ? 'Session full' : 'Reserve a spot'} <i class="bi bi-arrow-up-right ms-auto"></i>
+                      <input type="number" min="1" max="${Math.max(1, remaining)}" value="1" class="form-control open-play-slot-input" id="slots-${s.open_play_id}" ${full || own ? 'disabled' : ''}>
+                      <button class="btn open-play-reserve-button" ${full || own ? 'disabled' : ''} onclick="joinSession(${s.open_play_id})">
+                        ${own ? 'Your venue' : full ? 'Session full' : 'Reserve a spot'} <i class="bi bi-arrow-up-right ms-auto"></i>
                       </button>
                       ${mySlots > 0 ? `<button class="btn open-play-leave-button" aria-label="Leave session" onclick="leaveSession(${s.open_play_id})"><i class="bi bi-box-arrow-right"></i></button>` : ''}
                     </div>
