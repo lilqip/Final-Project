@@ -38,7 +38,7 @@ sqlsrv_close($conn);
         <a class="nav-link active" aria-current="page" href="manage_court_session.php">Manage Sessions &amp; Courts</a>
       </div>
       <div class="d-flex align-items-center gap-2 py-3 py-lg-0">
-        <a href="profile.php" class="btn management-profile"><i class="bi bi-person-circle me-1"></i>Profile</a>
+        <a href="php/profile.php" class="btn management-profile"><i class="bi bi-person-circle me-1"></i>Profile</a>
         <a href="logout.php" class="btn management-logout">Log out</a>
       </div>
     </div>
